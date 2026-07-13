@@ -128,7 +128,7 @@ Update the following before running:
 1. Clone this repository.
 
 ```bash
-git clone https://github.com/<your-username>/n8n-ai-job-search-agent.git
+https://github.com/HariprasathK571/joblisting.git
 ```
 
 2. Open n8n.
@@ -136,7 +136,7 @@ git clone https://github.com/<your-username>/n8n-ai-job-search-agent.git
 3. Import:
 
 ```
-workflow/job-search-agent.json
+workflow/My workflow.json
 ```
 
 4. Configure your credentials.
