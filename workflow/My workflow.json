@@ -1,0 +1,1663 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -400,
+        16
+      ],
+      "id": "3acce909-8bff-4563-9254-b3ae0a980171",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "actorId": {
+          "__rl": true,
+          "value": "MXLpngmVpE8WTESQr",
+          "mode": "list",
+          "cachedResultName": "🚀 Indeed jobs scraper [PPR] (borderline/indeed-scraper)",
+          "cachedResultUrl": "https://console.apify.com/actors/MXLpngmVpE8WTESQr/input"
+        },
+        "customBody": "{\n    \"country\": \"au\",\n    \"enableUniqueJobs\": false,\n    \"includeSimilarJobs\": false,\n    \"jobType\": \"parttime\",\n    \"location\": \"Werribee,Victoria,3030\",\n    \"maxRows\": 10,\n    \"query\": \"Team Member\"\n}",
+        "authentication": "apifyOAuth2Api"
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        16
+      ],
+      "id": "78ec21ed-037e-45a4-bd0c-c87a626fc5d5",
+      "name": "Run an Actor",
+      "credentials": {
+        "apifyOAuth2Api": {
+          "id": "GAhEBFHtjCzwOAiC",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Datasets",
+        "datasetId": "={{ $json.defaultDatasetId }}",
+        "options": {},
+        "authentication": "apifyOAuth2Api"
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        16,
+        16
+      ],
+      "id": "94e1184c-67fb-480c-b13f-44c44a0296aa",
+      "name": "Get dataset items",
+      "credentials": {
+        "apifyOAuth2Api": {
+          "id": "GAhEBFHtjCzwOAiC",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        224,
+        16
+      ],
+      "id": "e610933f-d41e-4591-aeb7-3308fa469b86",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You're an intelligent bot rating how closely a job listing matches my profile. Score the job out of 10 by adding the points below.\n\na) 4 points if the job is an amazing fit for my resume, 2 points if mostly matching\nb) 2 points if the job pays over $30/hr, 1 point if over $25/hr\nc) 1 point if the job is part-time, casual, or flexible for a university student\nd) 1 point if the job is in Werribee, Hoppers Crossing, Truganina, Tarneit, Point Cook, nearby Melbourne, or remote\ne) 1 point if I meet the experience and eligibility requirements\nf) 1 point if the company offers benefits, training, or career value\n\nPenalise full-time-only jobs, jobs requiring Australian citizenship/PR, mandatory licences I don't have, or jobs unsuitable for an international university student.\n\nGive only the total score out of 10 and a one-sentence reason."
+            },
+            {
+              "content": "=Here's the job listing details:\nJob Title: {{ $('Get dataset items').item.json.title }}\nCompany: {{ $('Get dataset items').item.json.companyName }}\nSalary: {{ $('Get dataset items').item.json.salary }}\nJob Type: {{ $('Get dataset items').item.json.jobType }}\nRemote: {{ $('Get dataset items').item.json.isRemote }}\nBenefits: {{ $('Get dataset items').item.json.benefits }}\nJob Description: {{ $('Get dataset items').item.json.descriptionText }}\n\nHere is the candidate skill set:\nSAMPLE RESUME\n\nHARIPRASATH KUMAR\n\nPhone: 0435 077 845\nEmail: hariprasathk571@gmail.com\nAddress: Melbourne, VIC, 3000\n\n\nKEY STRENGTHS\n\nFriendly, reliable, and hardworking university student with professional experience in a fast-paced work environment. Strong communication, teamwork, and organisational skills with the ability to learn quickly and adapt to new responsibilities. Committed to delivering high-quality work, maintaining safety and accuracy, and contributing positively to team success. Seeking a part-time opportunity to apply my skills while continuing my studies.\n\n\nWORK EXPERIENCE\n\nApplication Engineer\nCantier Systems Pvt. Ltd\nDEC 2024 - FEB 2026\nINDIA\n\n• Worked effectively within a team to complete daily tasks and meet deadlines.\n• Communicated professionally with colleagues and stakeholders.\n• Maintained accurate records using Microsoft Excel and business applications.\n• Prioritised multiple tasks while maintaining attention to detail.\n• Followed workplace procedures and maintained high professional standards.\n• Adapted quickly to changing priorities and supported problem-solving activities.\n\n\nKEY STRENGTHS / SKILLS\n\n• Customer Service & Customer Engagement\n• Excellent Communication & Interpersonal Skills\n• Teamwork & Collaboration\n• Reliable, Punctual & Responsible\n• Attention to Detail & Organisational Skills\n• Adaptable, Quick Learner & Flexible\n\n\nEDUCATION\n\nMaster of Data Science (Commencing 2026)\nRMIT University, Melbourne\n\nArtificial Intelligence & Data Science | 2020-2024\nK Ramakrishnan College of Technology | India\nCGPA: 7.69/10\n\n\nAVAILABILITY\n\nMon, Wed, Sat & Sun: Full availability\nTue & Fri: Available until 1:00 PM\nThu: Unavailable (University commitments)\n\nAvailable to work up to 24 hours per week in accordance with student visa conditions.\n\n\nREFERENCE\n\nSrivishnu Karikalan\nSenior Modern Workplace Engineer\nEastern Health\nMobile: 0405 251 332"
+            },
+            {
+              "role": "assistant",
+              "content": "Return ONLY a valid JSON object.\n\nDo not include markdown.\nDo not include explanations.\nDo not include any text before or after the JSON.\n\nThe JSON must exactly match this schema:\n\n{\n  \"score\": 0,\n  \"reasoning\": \"\"\n}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        432,
+        16
+      ],
+      "id": "a6422bd9-1fc2-44ec-b749-35c0ceacba62",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "R3OLsNCmLWzEJFQ4",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You're an intelligent bot perfect at creating cover letters for a job.\nPlease take the candidates resume and create a customized cover letter to the job."
+            },
+            {
+              "content": "=Here's the job listing details:\nJob Title: {{ $('Get dataset items').item.json.title }}\nCompany: {{ $('Get dataset items').item.json.companyName }}\nLocation: {{ $('Get dataset items').item.json.location }}\nJob Description: {{ $('Get dataset items').item.json.descriptionText }}\n\nHere is the candidate skill set:\nSAMPLE RESUME\n\nHARIPRASATH KUMAR\n\nPhone: 0435 077 845\nEmail: hariprasathk571@gmail.com\nAddress: Melbourne, VIC, 3000\n\n\nKEY STRENGTHS\n\nFriendly, reliable, and hardworking university student with professional experience in a fast-paced work environment. Strong communication, teamwork, and organisational skills with the ability to learn quickly and adapt to new responsibilities. Committed to delivering high-quality work, maintaining safety and accuracy, and contributing positively to team success. Seeking a part-time opportunity to apply my skills while continuing my studies.\n\n\nWORK EXPERIENCE\n\nApplication Engineer\nCantier Systems Pvt. Ltd\nDEC 2024 - FEB 2026\nINDIA\n\n• Worked effectively within a team to complete daily tasks and meet deadlines.\n• Communicated professionally with colleagues and stakeholders.\n• Maintained accurate records using Microsoft Excel and business applications.\n• Prioritised multiple tasks while maintaining attention to detail.\n• Followed workplace procedures and maintained high professional standards.\n• Adapted quickly to changing priorities and supported problem-solving activities.\n\n\nKEY STRENGTHS / SKILLS\n\n• Customer Service & Customer Engagement\n• Excellent Communication & Interpersonal Skills\n• Teamwork & Collaboration\n• Reliable, Punctual & Responsible\n• Attention to Detail & Organisational Skills\n• Adaptable, Quick Learner & Flexible\n\n\nEDUCATION\n\nMaster of Data Science (Commencing 2026)\nRMIT University, Melbourne\n\nArtificial Intelligence & Data Science | 2020-2024\nK Ramakrishnan College of Technology | India\nCGPA: 7.69/10\n\n\nAVAILABILITY\n\nMon, Wed, Sat & Sun: Full availability\nTue & Fri: Available until 1:00 PM\nThu: Unavailable (University commitments)\n\nAvailable to work up to 24 hours per week in accordance with student visa conditions.\n\n\nREFERENCE\n\nSrivishnu Karikalan\nSenior Modern Workplace Engineer\nEastern Health\nMobile: 0405 251 332"
+            },
+            {
+              "role": "assistant",
+              "content": "Please return JSON data structured\nthe following way:\n{\n\"cover_letter\": \"\"\n}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        784,
+        16
+      ],
+      "id": "6b46270a-4c82-4c2c-b200-87685c323cb2",
+      "name": "Message a model1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "openAiApi": {
+          "id": "R3OLsNCmLWzEJFQ4",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1ZoCFeR7qMJ-DR2a4detHnt16pqAzjX9Bde9ceijSa3U",
+          "mode": "list",
+          "cachedResultName": "job listing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZoCFeR7qMJ-DR2a4detHnt16pqAzjX9Bde9ceijSa3U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZoCFeR7qMJ-DR2a4detHnt16pqAzjX9Bde9ceijSa3U/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Job Description": "={{ $('Get dataset items').item.json.descriptionText }}",
+            "Company Name": "={{ $('Get dataset items').item.json.companyName }}",
+            "Cover letter": "={{ $json.output[0].content[0].text.cover_letter }}",
+            "platform": "indeed",
+            "salary": "={{ $('Get dataset items').item.json.salary }}",
+            "Title": "={{ $('Get dataset items').item.json.title }}",
+            "City": "={{ $('Get dataset items').item.json.location.fullAddress }}",
+            "Expired": "={{ $('Get dataset items').item.json.expired }}",
+            "Remote": "={{ $('Get dataset items').item.json.isRemote }}",
+            "link": "={{ $('Get dataset items').item.json.jobUrl }}",
+            "Date": "={{ $('Get dataset items').item.json.datePublished }}",
+            "Rating": "={{ $('Message a model').item.json.output[0].content[0].text.score }}",
+            "status": "To-do"
+          },
+          "matchingColumns": [
+            "link"
+          ],
+          "schema": [
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Job Description",
+              "displayName": "Job Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "platform",
+              "displayName": "platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Rating",
+              "displayName": "Rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Cover letter",
+              "displayName": "Cover letter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "salary",
+              "displayName": "salary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Expired",
+              "displayName": "Expired",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Remote",
+              "displayName": "Remote",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1136,
+        16
+      ],
+      "id": "0a8bb8a3-d70a-446f-ac63-6f929013598b",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "cdqTkYJ7A7EnhfWa",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Run an Actor": [
+      {
+        "json": {
+          "id": "7mhzDf9jTKxNzuP3O",
+          "actId": "MXLpngmVpE8WTESQr",
+          "userId": "eskLGBIMYXxEPK7V9",
+          "startedAt": "2026-07-13T10:26:28.001Z",
+          "finishedAt": "2026-07-13T10:26:50.103Z",
+          "status": "SUCCEEDED",
+          "meta": {
+            "origin": "API",
+            "userAgent": "n8n"
+          },
+          "stats": {
+            "inputBodyLen": 160,
+            "migrationCount": 0,
+            "rebootCount": 0,
+            "restartCount": 0,
+            "durationMillis": 21920,
+            "resurrectCount": 0,
+            "runTimeSecs": 21.92,
+            "metamorph": 0,
+            "computeUnits": 0.0030444444444444442,
+            "memAvgBytes": 52584417.698775284,
+            "memMaxBytes": 58269696,
+            "memCurrentBytes": 0,
+            "cpuAvgUsage": 0.6625663929258055,
+            "cpuMaxUsage": 84.00842105263158,
+            "cpuCurrentUsage": 0,
+            "netRxBytes": 129479,
+            "netTxBytes": 48431
+          },
+          "options": {
+            "build": "0.0.171",
+            "timeoutSecs": 3600,
+            "memoryMbytes": 512,
+            "maxItems": 1000,
+            "maxTotalChargeUsd": 5,
+            "isMaxTotalChargeUsdSetByUser": false,
+            "diskMbytes": 2048
+          },
+          "buildId": "UCY5uhffSFN6xd3vK",
+          "exitCode": 0,
+          "defaultKeyValueStoreId": "OHHhIfTxN5ybNQKdv",
+          "defaultDatasetId": "clZcWIJzrB92UGYjq",
+          "defaultRequestQueueId": "84FczMjghfCJ1wSJw",
+          "storageIds": {
+            "keyValueStores": {
+              "default": "OHHhIfTxN5ybNQKdv"
+            },
+            "datasets": {
+              "default": "clZcWIJzrB92UGYjq"
+            },
+            "requestQueues": {
+              "default": "84FczMjghfCJ1wSJw"
+            }
+          },
+          "pricingInfo": {
+            "pricingModel": "PAY_PER_EVENT",
+            "createdAt": "2026-02-26T08:01:12.129Z",
+            "startedAt": "2026-02-26T08:01:12.129Z",
+            "apifyMarginPercentage": 0.2,
+            "isPriceChangeNotificationSuppressed": true,
+            "reasonForChange": "Migration from Pay Per Result to Pay Per Event with apify-default-dataset-item event",
+            "forceContainsSignificantPriceChange": false,
+            "pricingPerEvent": {
+              "actorChargeEvents": {
+                "apify-default-dataset-item": {
+                  "eventTitle": "job",
+                  "eventDescription": "Single job in the default dataset.",
+                  "isPrimaryEvent": true,
+                  "eventPriceUsd": 0.005
+                }
+              }
+            }
+          },
+          "chargedEventCounts": {
+            "apify-default-dataset-item": 10
+          },
+          "platformUsageBillingModel": "DEVELOPER",
+          "accountedChargedEventCounts": {
+            "apify-default-dataset-item": 10
+          },
+          "standby": null,
+          "integrationTracking": {
+            "platform": "n8n",
+            "appId": null,
+            "isAiTool": false
+          },
+          "generalAccess": "FOLLOW_USER_SETTING",
+          "buildNumber": "0.0.171",
+          "containerUrl": "https://uwbx9emebmie.runs.apify.net",
+          "usageTotalUsd": 0.05,
+          "consoleUrl": "https://console.apify.com/view/runs/7mhzDf9jTKxNzuP3O"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Get dataset items": [
+      {
+        "json": {
+          "jobKey": "ee66704b6b51d142",
+          "isSponsored": false,
+          "scrapingInfo": {
+            "page": 1,
+            "index": 7
+          },
+          "title": "Team Member",
+          "jobType": [
+            "Part-time"
+          ],
+          "descriptionHtml": "<p>Interview: Mid-End of July<br/>Start August 2026, MUST have minimum 3 days availability per week from 8am-4:30pm</p><p><b>Company Overview:</b></p><p>Get ready to blend joy into every day at Bitterjoy, Melbourne's newest smoothie and acai bar located near Queen Victoria Market in the bustling CBD. We're all about serving up vibrant flavours and wholesome goodness with a smile!</p><p><b>Location:</b> Melbourne CBD, 3000</p><p><b>Job Type:</b> Part-Time</p><p><b>Key Responsibilities:</b></p><ul><li>Whip up our signature smoothies, refreshing acai bowls, and delectable treats with flair and precision.</li><li>Delight our customers with your sunny disposition and stellar service, making every visit a memorable one.</li><li>Keep the vibes high and the bar sparkling clean&mdash;because a tidy space is a happy place!</li><li>Ring up orders and work the POS system like a pro, ensuring every transaction is smooth as our smoothies.</li><li>Embrace our commitment to health and safety guidelines, keeping everyone safe and smiling.</li></ul><p><b>Requirements:</b></p><ul><li>A love for spreading joy (and smoothies!) with a friendly, approachable attitude.</li><li>Previous experience in hospitality or customer service is awesome, but we're more interested in your passion and</li><li>Great communication skills and a knack for making connections with customers and team members alike.</li><li>An eagerness to learn and grow in a fun, fast-paced environment where every day brings something new.</li><li>MUST be available to work at least 3 days on weekday, from 8am-4:30pm, and 1 weekday.</li></ul><p>Job Type: Part-time</p><p>Benefits:</p><ul><li>Employee discount</li><li>Free drinks</li></ul><p>Work Location: In person</p>",
+          "descriptionText": "Interview: Mid-End of July\nStart August 2026, MUST have minimum 3 days availability per week from 8am-4:30pm\n\n*Company Overview:*\n\nGet ready to blend joy into every day at Bitterjoy, Melbourne's newest smoothie and acai bar located near Queen Victoria Market in the bustling CBD. We're all about serving up vibrant flavours and wholesome goodness with a smile!\n\n*Location:* Melbourne CBD, 3000\n\n*Job Type:* Part-Time\n\n*Key Responsibilities:*\n\n* Whip up our signature smoothies, refreshing acai bowls, and delectable treats with flair and precision.\n* Delight our customers with your sunny disposition and stellar service, making every visit a memorable one.\n* Keep the vibes high and the bar sparkling clean—because a tidy space is a happy place!\n* Ring up orders and work the POS system like a pro, ensuring every transaction is smooth as our smoothies.\n* Embrace our commitment to health and safety guidelines, keeping everyone safe and smiling.\n\n*Requirements:*\n\n* A love for spreading joy (and smoothies!) with a friendly, approachable attitude.\n* Previous experience in hospitality or customer service is awesome, but we're more interested in your passion and\n* Great communication skills and a knack for making connections with customers and team members alike.\n* An eagerness to learn and grow in a fun, fast-paced environment where every day brings something new.\n* MUST be available to work at least 3 days on weekday, from 8am-4:30pm, and 1 weekday.\n\nJob Type: Part-time\n\nBenefits:\n* Employee discount\n* Free drinks\n\nWork Location: In person",
+          "companyName": "Bitterjoy (Smoothie and Acai Bar)",
+          "companyUrl": "https://au.indeed.com/cmp/Bitterjoy-(smoothie-and-Acai-Bar)",
+          "location": {
+            "city": "Melbourne",
+            "postalCode": "3000",
+            "country": "Australia",
+            "countryCode": "AU",
+            "formattedAddressLong": "Melbourne VIC 3000",
+            "formattedAddressShort": "Melbourne VIC",
+            "latitude": -37.807587,
+            "longitude": 144.95877,
+            "streetAddress": "111 Therry Street",
+            "fullAddress": "111 Therry Street, Melbourne VIC 3000"
+          },
+          "salary": {},
+          "rating": {
+            "rating": 0,
+            "count": 0
+          },
+          "benefits": [
+            "Employee discount",
+            "Free drinks"
+          ],
+          "occupation": [
+            "Food & Beverage Service Occupations",
+            "Baristas",
+            "Food & Beverage Occupations"
+          ],
+          "attributes": [
+            "Hospitality",
+            "Part-time",
+            "Customer service",
+            "Barista experience",
+            "POS",
+            "In-person",
+            "Employee discount",
+            "Cash handling",
+            "Communication skills",
+            "Free drinks"
+          ],
+          "contacts": [],
+          "shifts": [],
+          "socialInsurance": [],
+          "workingSystem": [],
+          "shiftAndSchedule": [],
+          "postedToday": false,
+          "hiringDemand": {
+            "isHighVolumeHiring": false,
+            "isUrgentHire": false
+          },
+          "datePublished": "2026-07-12",
+          "expired": false,
+          "source": "Indeed",
+          "age": "a day ago",
+          "isRemote": false,
+          "locale": "au",
+          "language": "en",
+          "jobUrl": "https://au.indeed.com/viewjob?jk=ee66704b6b51d142",
+          "applyUrl": "http://au.indeed.com/job/team-member-ee66704b6b51d142",
+          "emails": [],
+          "companyAddresses": [],
+          "companyLinks": {
+            "facebook": null,
+            "instagram": null,
+            "twitter": null,
+            "customLinks": [],
+            "corporateWebsite": null
+          },
+          "companyCeo": {
+            "name": null,
+            "photoUrl": null,
+            "startDate": null
+          },
+          "requirements": [
+            {
+              "label": "Customer service",
+              "requirementSeverity": "PREFERRED"
+            },
+            {
+              "label": "POS",
+              "requirementSeverity": "PREFERRED"
+            },
+            {
+              "label": "Hospitality",
+              "requirementSeverity": "PREFERRED"
+            },
+            {
+              "label": "Barista experience",
+              "requirementSeverity": "PREFERRED"
+            },
+            {
+              "label": "Cash handling",
+              "requirementSeverity": "PREFERRED"
+            }
+          ]
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "jobKey": "356da1fca3bf907b",
+          "isSponsored": false,
+          "scrapingInfo": {
+            "page": 1,
+            "index": 3
+          },
+          "title": "Liquor Team Member - BWS Werribee Plaza Drive",
+          "jobType": [
+            "Part-time"
+          ],
+          "descriptionHtml": "<div><div>About the Role</div><br>\n<br>\n<p><b>Liquor Team Member | BWS | Passionate About People</b></p>\n<p><b>Leave your mark as a BWS Team Member!</b></p>\n<p>You had me at merlot! Whether it&rsquo;s a Beer, Wine or Spirits (or something zero-alc), at BWS, we do drinks your way. Wherever you are, chances are, there is a BWS store just around the corner. We have over 1450 stores in 1450 local communities across Australia; that&rsquo;s 1450 opportunities to join the BWS Team.</p>\n<p>Our Team are famous for being themselves and having fun. We&rsquo;re looking for spirited individuals who will leave a mark on our business and help create a more sociable future - for our customers and each other. When you join BWS, you join a Team that is real, inclusive, and, of course, responsible.</p>\n<p><b>A day in your life as a BWS Team Member</b></p>\n<ul><li>You&rsquo;ll actively engage with customers by sharing your passion for our products and create special moments that your customers will remember</li>\n<li>You&rsquo;ll be an advocate for BWS loyalty programs by letting your customers know about our benefits and product offerings</li>\n<li>You&rsquo;ll make sure we have stock on our shelves so our customers have the best choices available</li>\n<li>You&rsquo;ll maintain a safe and clean environment for your customers and teammates</li>\n<li>You&rsquo;ll be responsible for upholding service of alcohol guidelines</li>\n<li>Importantly, you&rsquo;ll be yourself and come as you are - BWS gives you the freedom to shine!</li>\n</ul><p><b>About you</b></p>\n<p>You tell us&hellip; We want you to come as you are, be yourself and have fun.</p>\n<ul><li>You&rsquo;ll have the ability to talk with customers confidently and authentically to provide the ultimate unboring experience</li>\n<li>You&rsquo;ll have good availability across the day, evenings and weekends</li>\n<li>You&rsquo;ll have the ability to work both autonomously and as part of a team</li>\n<li>You&rsquo;ll have a genuine interest in learning and expanding your product knowledge</li>\n<li>You&rsquo;ll own your career. You want the opportunity to join a business where you can dream big about your future</li>\n<li>You don't mind increasing your daily step count - we're an active lot!</li>\n<li>You&rsquo;ll want the opportunity to make your mark and leave a positive imprint in any role you grow into</li>\n</ul><p><b>The perks are good too!</b></p>\n<p>Grow your career within BWS and the wider Endeavour Group network. An exclusive discount card for BWS, Dan Murphy&rsquo;s and other Endeavour Group brands including ALH pubs. Through our partnership with Woolworths, you'll also enjoy discounts at Woolies supermarkets and BIG W. Endeavour Wellbeing Support; our EAP service offers critical incident support, career, conflict, nutrition and lifestyle, money, family, legal and employee assistance.</p>\n<p>If this gig excites you - and you&rsquo;re close enough on the requirements - go on, throw your hat in the ring!</p>\n<p>Candidates will be required to complete a functional screening assessment as part of the recruitment process.</p><br>\n<p><br>\n<b>We are together creators</b>\n</p><p>We&rsquo;re big, but part of something much bigger. BWS is in good company, sitting alongside the likes of Dan Murphy&rsquo;s, ALH Hotels, and Pinnacle Drinks within the Endeavour Group. Together we create the moments that bring millions of people together. And together we have more fun, create more opportunities, and score a lot more goals. We&rsquo;re serious about having a good time - creating a safe, inclusive and fun place to rock up to. We&rsquo;re all about creating a more sociable future - for our customers and each other.</p>\n<p><b>We&rsquo;d love to hear from You</b></p>\n<p>If you meet a number of the requirements, wine on earth haven&rsquo;t you applied yet?!</p><p>\n</p><p>Our Talent Team and Hiring Leaders kindly request no unsolicited resumes or approaches from Recruitment Agencies. Endeavour Group is not responsible for any fees related to unsolicited resumes.</p></div>\n<br><div><div><div><h2 class=\"jobSectionHeader\"><b>Liquor Team Member - BWS Werribee Plaza Drive</b></h2>\n</div><div>Job ID: REF28647U\n</div><div><div><p>HOPPERS CROSSING, VIC, 3029</p>\n</div></div><div><div><ul><li>Onsite</li></ul>\n<ul><li>Part-time</li></ul></div></div></div></div>",
+          "descriptionText": "About the Role\n\nLiquor Team Member | BWS | Passionate About People\n\nLeave your mark as a BWS Team Member!\n\nYou had me at merlot! Whether it’s a Beer, Wine or Spirits (or something zero-alc), at BWS, we do drinks your way. Wherever you are, chances are, there is a BWS store just around the corner. We have over 1450 stores in 1450 local communities across Australia; that’s 1450 opportunities to join the BWS Team.\n\nOur Team are famous for being themselves and having fun. We’re looking for spirited individuals who will leave a mark on our business and help create a more sociable future - for our customers and each other. When you join BWS, you join a Team that is real, inclusive, and, of course, responsible.\n\nA day in your life as a BWS Team Member\n\nYou’ll actively engage with customers by sharing your passion for our products and create special moments that your customers will remember\nYou’ll be an advocate for BWS loyalty programs by letting your customers know about our benefits and product offerings\nYou’ll make sure we have stock on our shelves so our customers have the best choices available\nYou’ll maintain a safe and clean environment for your customers and teammates\nYou’ll be responsible for upholding service of alcohol guidelines\nImportantly, you’ll be yourself and come as you are - BWS gives you the freedom to shine!\n\nAbout you\n\nYou tell us… We want you to come as you are, be yourself and have fun.\n\nYou’ll have the ability to talk with customers confidently and authentically to provide the ultimate unboring experience\nYou’ll have good availability across the day, evenings and weekends\nYou’ll have the ability to work both autonomously and as part of a team\nYou’ll have a genuine interest in learning and expanding your product knowledge\nYou’ll own your career. You want the opportunity to join a business where you can dream big about your future\nYou don't mind increasing your daily step count - we're an active lot!\nYou’ll want the opportunity to make your mark and leave a positive imprint in any role you grow into\n\nThe perks are good too!\n\nGrow your career within BWS and the wider Endeavour Group network. An exclusive discount card for BWS, Dan Murphy’s and other Endeavour Group brands including ALH pubs. Through our partnership with Woolworths, you'll also enjoy discounts at Woolies supermarkets and BIG W. Endeavour Wellbeing Support; our EAP service offers critical incident support, career, conflict, nutrition and lifestyle, money, family, legal and employee assistance.\n\nIf this gig excites you - and you’re close enough on the requirements - go on, throw your hat in the ring!\n\nCandidates will be required to complete a functional screening assessment as part of the recruitment process.\n\nWe are together creators\n\nWe’re big, but part of something much bigger. BWS is in good company, sitting alongside the likes of Dan Murphy’s, ALH Hotels, and Pinnacle Drinks within the Endeavour Group. Together we create the moments that bring millions of people together. And together we have more fun, create more opportunities, and score a lot more goals. We’re serious about having a good time - creating a safe, inclusive and fun place to rock up to. We’re all about creating a more sociable future - for our customers and each other.\n\nWe’d love to hear from You\n\nIf you meet a number of the requirements, wine on earth haven’t you applied yet?!\n\nOur Talent Team and Hiring Leaders kindly request no unsolicited resumes or approaches from Recruitment Agencies. Endeavour Group is not responsible for any fees related to unsolicited resumes.\nLiquor Team Member - BWS Werribee Plaza Drive\nJob ID: REF28647U\n\nHOPPERS CROSSING, VIC, 3029\n\nOnsite\nPart-time",
+          "companyName": "Endeavour Group",
+          "companyUrl": "https://au.indeed.com/cmp/Endeavour-Group",
+          "location": {
+            "city": "Hoppers Crossing",
+            "postalCode": "3029",
+            "country": "Australia",
+            "countryCode": "AU",
+            "formattedAddressLong": "Hoppers Crossing VIC 3029",
+            "formattedAddressShort": "Hoppers Crossing VIC",
+            "latitude": -37.8589,
+            "longitude": 144.6979,
+            "streetAddress": null,
+            "fullAddress": "Hoppers Crossing VIC 3029"
+          },
+          "salary": {},
+          "rating": {
+            "rating": 3.5,
+            "count": 4
+          },
+          "benefits": [
+            "Employee assistance program"
+          ],
+          "occupation": [
+            "Retail Occupations",
+            "Retail Associates & Cashiers",
+            "Sales & Retail Occupations"
+          ],
+          "attributes": [
+            "Part-time",
+            "Weekend availability",
+            "Employee assistance program"
+          ],
+          "contacts": [],
+          "shifts": [],
+          "socialInsurance": [],
+          "workingSystem": [],
+          "shiftAndSchedule": [
+            "Weekend availability"
+          ],
+          "postedToday": false,
+          "hiringDemand": {
+            "isHighVolumeHiring": false,
+            "isUrgentHire": false
+          },
+          "datePublished": "2026-07-10",
+          "expired": false,
+          "source": "Endeavour Group",
+          "age": "3 days ago",
+          "isRemote": false,
+          "locale": "au",
+          "language": "en",
+          "jobUrl": "https://au.indeed.com/viewjob?jk=356da1fca3bf907b",
+          "applyUrl": "https://endeavourgroupcareers.com.au/job/liquor-team-member-bws-werribee-plaza-drive-in-hoppers-crossing-vic-3029-jid-11764",
+          "emails": [],
+          "companyAddresses": [],
+          "companyDescription": "At Endeavour Group we exist to bring people together in better, more enjoyable, and more meaningful ways, through great experiences and positive, memorable moments.",
+          "companyLinks": {
+            "facebook": null,
+            "instagram": null,
+            "twitter": null,
+            "customLinks": [],
+            "corporateWebsite": null
+          },
+          "companyCeo": {
+            "name": null,
+            "photoUrl": null,
+            "startDate": null
+          },
+          "requirements": []
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "jobKey": "76e8fbd3c9a37cdb",
+          "isSponsored": false,
+          "scrapingInfo": {
+            "page": 1,
+            "index": 2
+          },
+          "title": "Retail Team Member",
+          "jobType": [
+            "Part-time"
+          ],
+          "descriptionHtml": "<div><p><b>Retail Team Member BCF Hoppers Crossing (Victoria)</b></p><p>\nBlend your work life and your hobbies with a Part Time Retail Team Member role with <b>BCF!</b></p>\n<p>\nPart time opportunity available</p>\n<p>\nLooking for an opportunity to <b>live your passion</b> and showcase your retail skills? BCF are looking for you.</p>\n<ul>\n<li>A retailer that supports quality training; become a BCF expert.</li>\n<li>Career progression encouraged - build your career with BCF.</li>\n<li>BCF is proudly part of Super Retail Group, we are a top 10 ASX listed retailer and employer of choice.</li>\n</ul>\n<p><b>A chance to utilise your skills and build your expertise:</b></p>\n<ul>\n<li>Retail experience highly regarded</li>\n<li>Showcase your passion in Boating, Camping or Fishing.</li>\n<li>Desire to create an engaging customer experience.</li>\n<li>Solid communication and collaboration skills.</li>\n</ul>\n<p><b>Be rewarded</b> with group wide career and development opportunities along with:</p>\n<ul>\n<li>Significant discounts across <b>BCF, rebel, Macpac and Supercheap Auto</b>.</li>\n<li>A vibrant, team-oriented culture where we embrace and encourage new ideas</li>\n<li>&quot;Perks Program&quot; corporate rates on travel, accommodation, health and fitness, financial services, insurances and entertainment</li>\n</ul>\n<p>Apply today to join Australia's best leisure team! We are one of Australasia&rsquo;s largest retailers and owner of iconic brands <b>BCF, Macpac, rebel and Supercheap Auto</b>.</p>\n<p>\nSuper Retail Group is proud to be an equal opportunity employer where we; support, promote and celebrate diversity.</p></div>",
+          "companyLogoUrl": "https://d2q79iu7y748jz.cloudfront.net/s/_squarelogo/256x256/7718bd25d89dacbe333d345ec3c3b503",
+          "descriptionText": "Retail Team Member BCF Hoppers Crossing (Victoria)\n\nBlend your work life and your hobbies with a Part Time Retail Team Member role with BCF!\n\nPart time opportunity available\n\nLooking for an opportunity to live your passion and showcase your retail skills? BCF are looking for you.\n\nA retailer that supports quality training; become a BCF expert.\nCareer progression encouraged - build your career with BCF.\nBCF is proudly part of Super Retail Group, we are a top 10 ASX listed retailer and employer of choice.\n\nA chance to utilise your skills and build your expertise:\n\nRetail experience highly regarded\nShowcase your passion in Boating, Camping or Fishing.\nDesire to create an engaging customer experience.\nSolid communication and collaboration skills.\n\nBe rewarded with group wide career and development opportunities along with:\n\nSignificant discounts across BCF, rebel, Macpac and Supercheap Auto.\nA vibrant, team-oriented culture where we embrace and encourage new ideas\n\"Perks Program\" corporate rates on travel, accommodation, health and fitness, financial services, insurances and entertainment\n\nApply today to join Australia's best leisure team! We are one of Australasia’s largest retailers and owner of iconic brands BCF, Macpac, rebel and Supercheap Auto.\n\nSuper Retail Group is proud to be an equal opportunity employer where we; support, promote and celebrate diversity.",
+          "companyName": "BCF",
+          "companyUrl": "https://au.indeed.com/cmp/Bcf-5ea254a9",
+          "companyHeaderUrl": "https://d2q79iu7y748jz.cloudfront.net/s/_headerimage/1960x400/be1786ec1d3984f0e653367361dbe336",
+          "location": {
+            "city": "Hoppers Crossing",
+            "postalCode": "3029",
+            "country": "Australia",
+            "countryCode": "AU",
+            "formattedAddressLong": "Hoppers Crossing VIC 3029",
+            "formattedAddressShort": "Hoppers Crossing VIC",
+            "latitude": -37.8589,
+            "longitude": 144.6979,
+            "streetAddress": "Hoppers Crossing\n269-281 Old Geelong Road,City of Wyndham,Hoppers Crossing,Victoria",
+            "fullAddress": "Hoppers Crossing VIC 3029"
+          },
+          "salary": {},
+          "rating": {
+            "rating": 3.6,
+            "count": 59
+          },
+          "benefits": [],
+          "occupation": [
+            "Retail Occupations",
+            "Retail Associates & Cashiers",
+            "Sales & Retail Occupations"
+          ],
+          "attributes": [
+            "Part-time",
+            "Communication skills"
+          ],
+          "contacts": [],
+          "shifts": [],
+          "socialInsurance": [],
+          "workingSystem": [],
+          "shiftAndSchedule": [],
+          "postedToday": false,
+          "hiringDemand": {
+            "isHighVolumeHiring": false,
+            "isUrgentHire": false
+          },
+          "datePublished": "2026-03-13",
+          "expired": false,
+          "source": "Super Retail Group",
+          "age": "4 months ago",
+          "isRemote": false,
+          "locale": "au",
+          "language": "en",
+          "jobUrl": "https://au.indeed.com/viewjob?jk=76e8fbd3c9a37cdb",
+          "applyUrl": "https://quiz.weirdlyhub.com/careers/bcf/65a7b175-0425-42f7-b8b9-9092d9a93e4d/",
+          "emails": [],
+          "companyAddresses": [
+            "6 Coulthards Avenue, Strathpine\r\nAustralia"
+          ],
+          "companyNumEmployees": "1,001 to 5,000",
+          "companyRevenue": "less than $1M (USD)",
+          "companyDescription": "The outdoors has always been in our nature.\r\n\r\nWe’re prouder than ever of our growing network of 150 stores and counting, inspiring countless Aussies to get outdoors like never before. We remind people that life is more fun in the outdoors. Most people probably aren’t having enough BCFing Fun. They’re probably too busy doing other stuff inside. Like working. And vacuuming. And watching MAFS. Which is fine...in moderation.\r\n\r\nBut at BCF, we reckon life is better lived outdoors. ‘Cos outdoors, legends are born. Outdoors is where ‘this one time’ happens for the first time, everytime. Outdoors is where BCFing moments become BCFing memories. And because we reckon life is better outdoors, we want to be the experts who help people to get more out of it. We want everyone to feel like they can enjoy more of their life, by getting outside more, and having more BCFing fun.\r\n\r\nSo whether you’re in the bush, on the couch or purchasing a Shimano rod-and-reel combo - we’re going to remind you how BCFing fun life can be, with more boating, camping and fishing in it.\r\n\r\nWe’re not at one with nature, we’re at fun with nature. ",
+          "companyBriefDescription": "We’re prouder than ever of our growing network of 150 stores and counting, inspiring countless Aussies to get outdoors like never before.",
+          "companyLinks": {
+            "facebook": "https://www.facebook.com/BCFAustralia/",
+            "instagram": null,
+            "twitter": null,
+            "customLinks": [
+              {
+                "name": "Rays",
+                "url": "https://www.rays.com.au/"
+              },
+              {
+                "name": "rebel",
+                "url": "https://au.indeed.com/cmp/Rebel/about"
+              },
+              {
+                "name": "Supercheap Auto",
+                "url": "https://au.indeed.com/cmp/Supercheap-Auto/about"
+              },
+              {
+                "name": "Super Retail Group",
+                "url": "https://au.indeed.com/cmp/Super-Retail-Group/about"
+              },
+              {
+                "name": "LinkedIn",
+                "url": "https://www.linkedin.com/company/super-retail-group/?originalSubdomain=au"
+              }
+            ],
+            "corporateWebsite": "http://www.bcf.com.au/"
+          },
+          "companyCeo": {
+            "name": "Paul Bradshaw",
+            "photoUrl": "https://d2q79iu7y748jz.cloudfront.net/s/_ceophoto/512x512/68b622c35bb4e8e48c656dfa2281f957",
+            "startDate": "2025-11-01"
+          },
+          "requirements": []
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "jobKey": "b251c0239b05e468",
+          "isSponsored": false,
+          "scrapingInfo": {
+            "page": 1,
+            "index": 8
+          },
+          "title": "Crew Member - \"Day shift team member required – Monday to Friday, 9am–5pm\"",
+          "jobType": [
+            "Part-time",
+            "Full-time",
+            "Casual"
+          ],
+          "descriptionHtml": "<p>Red Rooster is Australia&rsquo;s first and favourite chicken shop, loved by Aussies for almost 50 years. We are passionate about our people - that is, our crew, customers and community &ndash; and we are here to satisfy Australia&rsquo;s chicken cravings. At Red Rooster we are serious about creating craveable experiences that put smiles on our customers&rsquo; faces &hellip;. And that&rsquo;s where you come in.</p><p><b>Do you love to bring joy to the everyday? Want to be part of an iconic Australian brand?</b></p><p>Working at Red Rooster is so much more than just a job. It&rsquo;s a place where you will gain skills and experiences that will last a lifetime, create friendships and connections, be recognised and rewarded for making a difference and have access to careers within Red Rooster and the broader Craveable Brands family. (this includes our Restaurant Support Centre, Oporto and Chicken Treat.)</p><p>At Red Rooster we wanna have fun. We bring our swagger and generous spirit to work and put pride, passion and care into everything we do. We celebrate diversity and individuality and strive to be our best selves every day. The safety of our product, people and customers is always our top priority.</p><p><b>We are looking for &quot;crew members&quot; and &quot;future leaders&quot; right now!</b></p><p>As a Crew Member you will be part of a great team that prepares and serves deliciously amazing food and creates memorable customer experiences through every interaction. You will maintain a well presented, clean and safe restaurant whilst utilising your strong time management and multi tasking skills during the peak periods in the restaurants.</p><p><b>Do you have what it takes to join our crew?</b></p><p>If you love food, love to have fun, take care and pride in the way you present your space and what you will prepare and serve your customer AND have a passion to be the best part of someone&rsquo;s day, then <i><b>The Rooster&rsquo;s Calling You</b></i>.</p><p>For the exciting opportunity to be a part of our awesome crew, please apply today.</p><p>Job Types: Full-time, Part-time, Casual</p><p>Pay: $23.24 &ndash; $39.83 per hour</p><p>Benefits:</p><ul><li>Employee discount</li><li>Referral program</li></ul><p>Application Question(s):</p><ul><li>Do you have Fast food work experience ? If yes, kindly mention the Brand you have worked for ?</li><li>Are you available to work during DAYTIME - Monday - Friday between 9am-5pm</li></ul><p>Work Location: In person</p>",
+          "descriptionText": "Red Rooster is Australia’s first and favourite chicken shop, loved by Aussies for almost 50 years. We are passionate about our people - that is, our crew, customers and community – and we are here to satisfy Australia’s chicken cravings. At Red Rooster we are serious about creating craveable experiences that put smiles on our customers’ faces …. And that’s where you come in.\n\n*Do you love to bring joy to the everyday? Want to be part of an iconic Australian brand?*\n\nWorking at Red Rooster is so much more than just a job. It’s a place where you will gain skills and experiences that will last a lifetime, create friendships and connections, be recognised and rewarded for making a difference and have access to careers within Red Rooster and the broader Craveable Brands family. (this includes our Restaurant Support Centre, Oporto and Chicken Treat.)\n\nAt Red Rooster we wanna have fun. We bring our swagger and generous spirit to work and put pride, passion and care into everything we do. We celebrate diversity and individuality and strive to be our best selves every day. The safety of our product, people and customers is always our top priority.\n\n*We are looking for \"crew members\" and \"future leaders\" right now!*\n\nAs a Crew Member you will be part of a great team that prepares and serves deliciously amazing food and creates memorable customer experiences through every interaction. You will maintain a well presented, clean and safe restaurant whilst utilising your strong time management and multi tasking skills during the peak periods in the restaurants.\n\n*Do you have what it takes to join our crew?*\n\nIf you love food, love to have fun, take care and pride in the way you present your space and what you will prepare and serve your customer AND have a passion to be the best part of someone’s day, then _*The Rooster’s Calling You*_.\n\nFor the exciting opportunity to be a part of our awesome crew, please apply today.\n\nJob Types: Full-time, Part-time, Casual\n\nPay: $23.24 – $39.83 per hour\n\nBenefits:\n* Employee discount\n* Referral program\n\n\n\nApplication Question(s):\n* Do you have Fast food work experience ? If yes, kindly mention the Brand you have worked for ?\n* Are you available to work during DAYTIME - Monday - Friday between 9am-5pm\n\nWork Location: In person",
+          "companyName": "Red Rooster Deer Park",
+          "companyUrl": "https://au.indeed.com/cmp/Red-Rooster-Deer-Park",
+          "location": {
+            "city": "Deer Park",
+            "postalCode": null,
+            "country": "Australia",
+            "countryCode": "AU",
+            "formattedAddressLong": "Deer Park VIC",
+            "formattedAddressShort": "Deer Park VIC",
+            "latitude": -37.76667,
+            "longitude": 144.78333,
+            "streetAddress": null,
+            "fullAddress": "Deer Park VIC"
+          },
+          "salary": {
+            "salaryCurrency": "AUD",
+            "salaryMax": 39.83000183105469,
+            "salaryMin": 23.239999771118164,
+            "salarySource": "EXTRACTION",
+            "salaryText": "$23.24 - $39.83 an hour",
+            "salaryType": "hourly"
+          },
+          "rating": {
+            "rating": 0,
+            "count": 0
+          },
+          "benefits": [
+            "Employee discount",
+            "Referral program"
+          ],
+          "occupation": [
+            "Fast Food Crew Members",
+            "Food & Beverage Service Occupations",
+            "Food & Beverage Occupations"
+          ],
+          "attributes": [
+            "Part-time",
+            "RSA",
+            "Customer service",
+            "Full-time",
+            "Casual",
+            "Day shift",
+            "Monday to Friday",
+            "Shift work",
+            "In-person",
+            "Employee discount",
+            "Cash handling",
+            "Referral program",
+            "Time management"
+          ],
+          "contacts": [],
+          "shifts": [],
+          "socialInsurance": [],
+          "workingSystem": [
+            "Shift work"
+          ],
+          "shiftAndSchedule": [
+            "Day shift",
+            "Monday to Friday",
+            "Shift work"
+          ],
+          "postedToday": false,
+          "hiringDemand": {
+            "isHighVolumeHiring": false,
+            "isUrgentHire": false
+          },
+          "datePublished": "2026-06-19",
+          "expired": false,
+          "source": "Indeed",
+          "age": "24 days ago",
+          "isRemote": false,
+          "locale": "au",
+          "language": "en",
+          "jobUrl": "https://au.indeed.com/viewjob?jk=b251c0239b05e468",
+          "applyUrl": "http://au.indeed.com/job/crew-member-day-shift-team-member-required-monday-friday-9am5pm-b251c0239b05e468",
+          "emails": [],
+          "companyAddresses": [],
+          "companyLinks": {
+            "facebook": null,
+            "instagram": null,
+            "twitter": null,
+            "customLinks": [],
+            "corporateWebsite": null
+          },
+          "companyCeo": {
+            "name": null,
+            "photoUrl": null,
+            "startDate": null
+          },
+          "requirements": [
+            {
+              "label": "RSA",
+              "requirementSeverity": "REQUIRED"
+            },
+            {
+              "label": "Time management",
+              "requirementSeverity": "PREFERRED"
+            },
+            {
+              "label": "Customer service",
+              "requirementSeverity": "PREFERRED"
+            },
+            {
+              "label": "Cash handling",
+              "requirementSeverity": "PREFERRED"
+            }
+          ]
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "jobKey": "4ea6845225715d5c",
+          "isSponsored": false,
+          "scrapingInfo": {
+            "page": 1,
+            "index": 0
+          },
+          "title": "Team Member",
+          "jobType": [
+            "Part-time",
+            "Full-time",
+            "Casual"
+          ],
+          "descriptionHtml": "<p>Burgertory Werribee is urgently hiring experienced crew members to join a fast-paced, high-energy team.</p><p>This role is ideal for hospitality professionals who are confident working under pressure and take pride in delivering quality service and food at speed.</p><p><b>What you&rsquo;ll be doing</b></p><ul><li>Serving customers efficiently</li><li>Front of House and Back of House duties</li><li>Working during peak periods with speed and accuracy</li><li>Following food safety, workplace, and company procedures</li><li>Supporting supervisors and managers during busy service</li></ul><p><b>What we&rsquo;re looking for</b></p><ul><li>Previous fast-paced hospitality or kitchen experience (essential)</li><li>Strong work ethic and reliability</li><li>Ability to work well under pressure</li><li>Availability for nights and weekends</li><li>Team-focused attitude and attention to detail</li></ul><p><b>What&rsquo;s in it for you</b></p><ul><li>Consistent hours for reliable performers</li><li>Staff discounts</li><li>Training and clear pathways into supervisory and management roles</li></ul><p><b>Immediate start available.</b><br/>Apply now with your resume outlining relevant experience.</p><p>Job Types: Full-time, Part-time, Casual</p><p>Pay: From $27.00 per hour</p><p>Benefits:</p><ul><li>Employee discount</li></ul><p>Experience:</p><ul><li>Hospitality: 1 year (Required)</li></ul><p>Work Authorisation:</p><ul><li>Australia (Required)</li></ul><p>Work Location: In person</p>",
+          "descriptionText": "Burgertory Werribee is urgently hiring experienced crew members to join a fast-paced, high-energy team.\n\nThis role is ideal for hospitality professionals who are confident working under pressure and take pride in delivering quality service and food at speed.\n\n*What you’ll be doing*\n\n* Serving customers efficiently\n* Front of House and Back of House duties\n* Working during peak periods with speed and accuracy\n* Following food safety, workplace, and company procedures\n* Supporting supervisors and managers during busy service\n\n*What we’re looking for*\n\n* Previous fast-paced hospitality or kitchen experience (essential)\n* Strong work ethic and reliability\n* Ability to work well under pressure\n* Availability for nights and weekends\n* Team-focused attitude and attention to detail\n\n*What’s in it for you*\n\n* Consistent hours for reliable performers\n* Staff discounts\n* Training and clear pathways into supervisory and management roles\n\n*Immediate start available.*\nApply now with your resume outlining relevant experience.\n\nJob Types: Full-time, Part-time, Casual\n\nPay: From $27.00 per hour\n\nBenefits:\n* Employee discount\n\n\n\nExperience:\n* Hospitality: 1 year (Required)\n\nWork Authorisation:\n* Australia (Required)\n\nWork Location: In person",
+          "companyName": "Souvlaki GR",
+          "companyUrl": "https://au.indeed.com/cmp/Souvlaki-Gr",
+          "location": {
+            "city": "Werribee",
+            "postalCode": "3030",
+            "country": "Australia",
+            "countryCode": "AU",
+            "formattedAddressLong": "Werribee VIC 3030",
+            "formattedAddressShort": "Werribee VIC",
+            "latitude": -37.903244,
+            "longitude": 144.66,
+            "streetAddress": "54 Synnot Street",
+            "fullAddress": "54 Synnot Street, Werribee VIC 3030"
+          },
+          "salary": {
+            "salaryCurrency": "AUD",
+            "salarySource": "EXTRACTION",
+            "salaryText": "From $27 an hour",
+            "salaryType": "hourly"
+          },
+          "rating": {
+            "rating": 2.3,
+            "count": 4
+          },
+          "benefits": [
+            "Employee discount"
+          ],
+          "occupation": [
+            "Fast Food Crew Members",
+            "Food & Beverage Service Occupations",
+            "Food & Beverage Occupations"
+          ],
+          "attributes": [
+            "Hospitality",
+            "Part-time",
+            "Weekend availability",
+            "Urgently hiring",
+            "RSA",
+            "Customer service",
+            "Full-time",
+            "Casual",
+            "Australia work authorisation",
+            "In-person",
+            "Employee discount",
+            "Cash handling",
+            "Kitchen experience"
+          ],
+          "contacts": [],
+          "shifts": [],
+          "socialInsurance": [],
+          "workingSystem": [],
+          "shiftAndSchedule": [
+            "Weekend availability"
+          ],
+          "postedToday": false,
+          "hiringDemand": {
+            "isHighVolumeHiring": false,
+            "isUrgentHire": false
+          },
+          "datePublished": "2026-06-16",
+          "expired": false,
+          "source": "Indeed",
+          "age": "a month ago",
+          "isRemote": false,
+          "locale": "au",
+          "language": "en",
+          "jobUrl": "https://au.indeed.com/viewjob?jk=4ea6845225715d5c",
+          "applyUrl": "http://au.indeed.com/job/team-member-4ea6845225715d5c",
+          "emails": [],
+          "companyAddresses": [],
+          "companyLinks": {
+            "facebook": null,
+            "instagram": null,
+            "twitter": null,
+            "customLinks": [],
+            "corporateWebsite": null
+          },
+          "companyCeo": {
+            "name": null,
+            "photoUrl": null,
+            "startDate": null
+          },
+          "requirements": [
+            {
+              "label": "RSA",
+              "requirementSeverity": "REQUIRED"
+            },
+            {
+              "label": "Hospitality",
+              "requirementSeverity": "PREFERRED"
+            },
+            {
+              "label": "Kitchen experience",
+              "requirementSeverity": "PREFERRED"
+            },
+            {
+              "label": "Customer service",
+              "requirementSeverity": "PREFERRED"
+            },
+            {
+              "label": "Cash handling",
+              "requirementSeverity": "PREFERRED"
+            }
+          ]
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "jobKey": "e9f5aac9c83ec887",
+          "isSponsored": false,
+          "scrapingInfo": {
+            "page": 1,
+            "index": 9
+          },
+          "title": "Cafe Team Member",
+          "jobType": [
+            "Part-time",
+            "Full-time",
+            "Casual"
+          ],
+          "descriptionHtml": "<div><p>Everyone loves to support a local business and APCO is exactly that. Established in the late 1970's in Victoria, APCO is an Australian owned independent petrol and convenience retailer with strong core family values and exceptional customer service at the heart of what we do. With 25 stores across Victoria and NSW, APCO is leading the way in convenience food.</p><p>\nOur Cafe 24-7 brand sprouts ambience and innovation with our in-store Cafes offering quality barista made coffee and fresh food all day and all night.</p><p>\nIn 5 of our sites APCO has teamed up with the trusted IGA X-press brand to deliver the ultimate convenience, top up experience for our customers.</p><p></p><p><b><br>\nCafe Team Member</b></p><p><b>\nAbout the role</b></p><p>\nOur Cafe team members give our customers a unique alternative to traditional Convenience service, with our barista made coffee, fresh made wraps and foccacias, home made jaffles and toasties your job is constant. We are a company that strives for excellence in our business and in our team.</p><p></p><p><br>\nlooking for team members in back of house and front of house positions available, casual, part time or full time.</p><p></p><p><b><br>\nAbout YOU!</b></p><p><b>\nYou have a commitment to exceptional customer service</b></p><p><b>\nYou have a passion for great coffee</b></p><p><b>\nYou work well under pressure and will excel in a fast paced environment</b></p><p><b>\nYou have great organisational and communication skills</b></p><p><b>\nYou are a team player and a positive contributor to team culture</b></p><p><b>\nYou have a friendly and confident personality</b></p><p><b>\nYou have good time management skills</b></p><p><b>\nYou understand the basics of food safety and hygiene</b></p></div>",
+          "companyLogoUrl": "https://d2q79iu7y748jz.cloudfront.net/s/_squarelogo/256x256/b9460a61473662d610d8c0ff930958ec",
+          "descriptionText": "Everyone loves to support a local business and APCO is exactly that. Established in the late 1970's in Victoria, APCO is an Australian owned independent petrol and convenience retailer with strong core family values and exceptional customer service at the heart of what we do. With 25 stores across Victoria and NSW, APCO is leading the way in convenience food.\n\nOur Cafe 24-7 brand sprouts ambience and innovation with our in-store Cafes offering quality barista made coffee and fresh food all day and all night.\n\nIn 5 of our sites APCO has teamed up with the trusted IGA X-press brand to deliver the ultimate convenience, top up experience for our customers.\n\nCafe Team Member\n\nAbout the role\n\nOur Cafe team members give our customers a unique alternative to traditional Convenience service, with our barista made coffee, fresh made wraps and foccacias, home made jaffles and toasties your job is constant. We are a company that strives for excellence in our business and in our team.\n\nlooking for team members in back of house and front of house positions available, casual, part time or full time.\n\nAbout YOU!\n\nYou have a commitment to exceptional customer service\n\nYou have a passion for great coffee\n\nYou work well under pressure and will excel in a fast paced environment\n\nYou have great organisational and communication skills\n\nYou are a team player and a positive contributor to team culture\n\nYou have a friendly and confident personality\n\nYou have good time management skills\n\nYou understand the basics of food safety and hygiene",
+          "companyName": "APCO Service Stations",
+          "companyUrl": "https://au.indeed.com/cmp/Apco-Service-Stations",
+          "location": {
+            "city": "Geelong",
+            "postalCode": "3220",
+            "country": "Australia",
+            "countryCode": "AU",
+            "formattedAddressLong": "Geelong VIC 3220",
+            "formattedAddressShort": "Geelong VIC",
+            "latitude": -38.15847,
+            "longitude": 144.3561,
+            "streetAddress": "367-369 Moorabool Street",
+            "fullAddress": "367-369 Moorabool Street, Geelong VIC 3220"
+          },
+          "salary": {},
+          "rating": {
+            "rating": 3.5,
+            "count": 17
+          },
+          "benefits": [],
+          "occupation": [
+            "Food & Beverage Service Occupations",
+            "Baristas",
+            "Food & Beverage Occupations"
+          ],
+          "attributes": [
+            "Part-time",
+            "Full-time",
+            "Casual",
+            "Food safety",
+            "Restaurant experience",
+            "Café",
+            "Communication skills",
+            "Time management"
+          ],
+          "contacts": [],
+          "shifts": [],
+          "socialInsurance": [],
+          "workingSystem": [],
+          "shiftAndSchedule": [],
+          "postedToday": false,
+          "hiringDemand": {
+            "isHighVolumeHiring": false,
+            "isUrgentHire": false
+          },
+          "datePublished": "2026-03-07",
+          "expired": false,
+          "source": "APCO Service Stations",
+          "age": "4 months ago",
+          "isRemote": false,
+          "locale": "au",
+          "language": "en",
+          "jobUrl": "https://au.indeed.com/viewjob?jk=e9f5aac9c83ec887",
+          "applyUrl": "https://journey.worldmanager.com/careers/position.php?id=315&back=index",
+          "emails": [],
+          "companyAddresses": [],
+          "companyDescription": "Today APCO is thriving! Specializing in Petrol, Convenience, Café 24-7 foodservice facilities including Barista Style Coffee, Breakfast & Fresh on the Go food!\r\n\r\nWith 24 Sites and more on the way! APCO is the friendliest place to fill up your car and satisfy your thirst and hunger!",
+          "companyLinks": {
+            "facebook": null,
+            "instagram": null,
+            "twitter": null,
+            "customLinks": [],
+            "corporateWebsite": "http://apco.com.au/"
+          },
+          "companyCeo": {
+            "name": null,
+            "photoUrl": null,
+            "startDate": null
+          },
+          "requirements": []
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "jobKey": "0b33adc78b1df4e4",
+          "isSponsored": false,
+          "scrapingInfo": {
+            "page": 1,
+            "index": 5
+          },
+          "title": "Assistant Store Manager - Werribee",
+          "jobType": [
+            "Part-time"
+          ],
+          "descriptionHtml": "Made for Moments? So are we.\n<br>At dusk, we’re here for all of life’s moments. The big, bold, heart-thumping ones. The quiet, cosy, just-passing-through ones. The ones you planned for months.\n<br>And the ones that just… happened.\n<br>We believe fragrance is more than something you light - it’s something you feel. With 140+ stores across Australia and New Zealand, we help people find warmth, comfort, and connection through beautifully crafted experiences.\n<br>We’re looking for an Assistant Store Manager who leads with intention, lifts others up, and brings energy, focus, and care to every shift.\n<br>If that sounds like you, you’re going to love it here.\n<br><br>\nRole Overview\n<br>As an Assistant Store Manager, you’ll support the Store Manager to lead your team with warmth, energy and intention. Whether you’re coaching in the moment, creating standout visual displays or bringing the brand to life through genuine customer connection - you’ll help shape a store experience that stays with people long after they leave.\n<br>What You’ll Do\n<br><ul>\n<li>Support day-to-day operations with purpose, care and attention to detail</li>\n<li>Deliver heartfelt, customer-first experiences that reflect who we are</li>\n<li>Bring out the best in your team through coaching, mentoring and feedback</li>\n<li>Support store performance across sales, service and presentation</li>\n<li>Champion our values and foster a culture of warmth, fun and collaboration</li>\n<li>Ensure a safe, welcoming space for both customers and team members</li>\n</ul>\nAbout You\n<br><ul>\n<li>You’re a confident and authentic retail leader with a natural knack for people</li>\n<li>You inspire through action, not just words</li>\n<li>You love creating moments of connection - big or small</li>\n<li>You bring clarity, calm and a solutions focus to every shift</li>\n<li>You’re available across a flexible roster, including evenings and weekends</li>\n</ul>\nWhat You’ll Love\n<br><ul>\n<li>A generous team member discount across our full range of fragrance, décor and gifting</li>\n<li>Monthly bonus program and performance-based rewards</li>\n<li>Recognition that feels real - through shoutouts, team milestones and company-wide reward programs</li>\n<li>Access to our Employee Assistance Program (EAP) for you and your immediate family</li>\n<li>Support to grow with learning pathways, leadership development and one-on-one coaching</li>\n</ul>\nFind your moment with dusk\n<br>This could be more than your next role. It could be the place where you realise what you’re really capable of.\n<br>At dusk, every role plays a part in something bigger - and we’d love for you to be part of it.",
+          "companyLogoUrl": "https://d2q79iu7y748jz.cloudfront.net/s/_squarelogo/256x256/c0fbeeb5a120aa35de1e2df4ea107e4e",
+          "descriptionText": "Made for Moments? So are we.\nAt dusk, we’re here for all of life’s moments. The big, bold, heart-thumping ones. The quiet, cosy, just-passing-through ones. The ones you planned for months.\nAnd the ones that just… happened.\nWe believe fragrance is more than something you light - it’s something you feel. With 140+ stores across Australia and New Zealand, we help people find warmth, comfort, and connection through beautifully crafted experiences.\nWe’re looking for an Assistant Store Manager who leads with intention, lifts others up, and brings energy, focus, and care to every shift.\nIf that sounds like you, you’re going to love it here.\n\nRole Overview\nAs an Assistant Store Manager, you’ll support the Store Manager to lead your team with warmth, energy and intention. Whether you’re coaching in the moment, creating standout visual displays or bringing the brand to life through genuine customer connection - you’ll help shape a store experience that stays with people long after they leave.\nWhat You’ll Do\n• Support day-to-day operations with purpose, care and attention to detail\n• Deliver heartfelt, customer-first experiences that reflect who we are\n• Bring out the best in your team through coaching, mentoring and feedback\n• Support store performance across sales, service and presentation\n• Champion our values and foster a culture of warmth, fun and collaboration\n• Ensure a safe, welcoming space for both customers and team members\nAbout You\n• You’re a confident and authentic retail leader with a natural knack for people\n• You inspire through action, not just words\n• You love creating moments of connection - big or small\n• You bring clarity, calm and a solutions focus to every shift\n• You’re available across a flexible roster, including evenings and weekends\nWhat You’ll Love\n• A generous team member discount across our full range of fragrance, décor and gifting\n• Monthly bonus program and performance-based rewards\n• Recognition that feels real - through shoutouts, team milestones and company-wide reward programs\n• Access to our Employee Assistance Program (EAP) for you and your immediate family\n• Support to grow with learning pathways, leadership development and one-on-one coaching\nFind your moment with dusk\nThis could be more than your next role. It could be the place where you realise what you’re really capable of.\nAt dusk, every role plays a part in something bigger - and we’d love for you to be part of it.",
+          "companyName": "Dusk",
+          "companyUrl": "https://au.indeed.com/cmp/Dusk",
+          "location": {
+            "city": "Werribee",
+            "postalCode": "3030",
+            "country": "Australia",
+            "countryCode": "AU",
+            "formattedAddressLong": "Werribee VIC 3030",
+            "formattedAddressShort": "Werribee VIC",
+            "latitude": -37.9,
+            "longitude": 144.6667,
+            "streetAddress": "Shop T117",
+            "fullAddress": "Werribee VIC 3030"
+          },
+          "salary": {},
+          "rating": {
+            "rating": 3.1,
+            "count": 137
+          },
+          "benefits": [
+            "Employee assistance program"
+          ],
+          "occupation": [
+            "Retail Store Managers",
+            "Retail Occupations",
+            "Sales & Retail Occupations"
+          ],
+          "attributes": [
+            "Part-time",
+            "Monthly bonus",
+            "Performance bonus",
+            "Weekend availability",
+            "Employee assistance program",
+            "Shift work"
+          ],
+          "contacts": [],
+          "shifts": [],
+          "socialInsurance": [],
+          "workingSystem": [
+            "Shift work"
+          ],
+          "shiftAndSchedule": [
+            "Weekend availability",
+            "Shift work"
+          ],
+          "postedToday": false,
+          "hiringDemand": {
+            "isHighVolumeHiring": false,
+            "isUrgentHire": false
+          },
+          "datePublished": "2026-07-10",
+          "expired": false,
+          "source": "Dusk",
+          "age": "3 days ago",
+          "isRemote": false,
+          "locale": "au",
+          "language": "en",
+          "jobUrl": "https://au.indeed.com/viewjob?jk=0b33adc78b1df4e4",
+          "applyUrl": "https://jobs.dayforcehcm.com/en-AU/dusk/DUSKCAREERS/jobs/1636",
+          "emails": [],
+          "companyIndustry": "RETAIL",
+          "companyAddresses": [
+            "ALEXANDRIA"
+          ],
+          "companyNumEmployees": "501 to 1,000",
+          "companyRevenue": "$25M to $100M (USD)",
+          "companyDescription": "Ready to fuel your fire?\r\nWhere fine fragrance, innovative design and stylish décor intertwine.\r\n\r\nFounded in Perth in 2000, this millennial brand has burnt long and bright, year after year. Proudly Australian, dusk has set the standard for exquisite candles, home fragrance and décor across Australia and New Zealand.\r\n\r\nWith over 140+ stores across two countries, two dedicated online stores and a Customer Support Centre in Sydney, dusk has been lighting up spaces with glow-worthy products for more than two decades.\r\n\r\nWith over 450 active product lines in store at any given time, seasonal and limited edition ranges and super-cool, super-exclusive collaborations (think Chupa Chups and Streets Ice-Cream!), there’s always something new and exciting happening at dusk.\r\n\r\nWe wax lyrical over our iconic range of ever-changing seasonal and core scents, home fragrance technologies and complementary décor pieces to deliver an enchanting addition to a mood, a moment, or create that special memory all in the name of everyday indulgence.\r\n\r\nOur Values\r\nWe stick by our values like wax to wick. They are the beacon that burns bright, leading our people and culture to build strong teams and development opportunities in a supported working environment.\r\n\r\nWalk the Talk\r\nBe A Good Human\r\nMateship Matters\r\nGive It A Go\r\nChill And Prosper\r\n\r\nAt dusk our focus is our Team Members, we offer rewards from day one of your journey with us.\r\n\r\nTeam Member Discounts\r\nGenerous discount on all dusk product and selected other retailers.\r\n\r\nIncentives\r\nWe believe the key to a happy team is through regular training, feedback, rewards and recognition.\r\n\r\nLearning and Development\r\nA range of opportunities to develop into strong leaders through an online learning platform and external educational pathways.\r\n\r\nWell-being\r\nAccess to our Employee Assistance Program, flexible rotating rosters and other sweet perks!",
+          "companyFounded": {
+            "year": 2000
+          },
+          "companyLinks": {
+            "facebook": "https://www.facebook.com/duskaustralia",
+            "instagram": "https://www.instagram.com/duskaustralia",
+            "twitter": "",
+            "customLinks": [
+              {
+                "name": "LinkedIn",
+                "url": "https://au.linkedin.com/company/dusk-australasia"
+              }
+            ],
+            "corporateWebsite": "http://www.dusk.com.au"
+          },
+          "companyCeo": {
+            "name": null,
+            "photoUrl": null,
+            "startDate": null
+          },
+          "requirements": []
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "jobKey": "a57e07d8bf3cb7cc",
+          "isSponsored": false,
+          "scrapingInfo": {
+            "page": 1,
+            "index": 1
+          },
+          "title": "Crew Member",
+          "jobType": [
+            "Part-time",
+            "Full-time",
+            "Casual"
+          ],
+          "descriptionHtml": "<div><p>McDonald&rsquo;s Australia is the largest quick service restaurant operation in the country. Fondly known as &quot;Macca's&quot;, we have been an Australian household name for over 50 years. We believe that our customers are the heart and soul of everything we do and make it our mission to make every moment count! As an employer of choice winner, working with us means taking pride and having fun along the way, while growing and developing your career in a dynamic and supportive environment.</p><p><br>\n</p><p>We are looking for enthusiastic crew to join the team at McDonald&rsquo;s. We have a variety of Casual, Part-Time, and Full-Time positions available including customer service and food preparation roles. As a 24-hour business, we provide flexible scheduling to accommodate your availability. Working days and hours may be subject to change to meet the restaurant's requirements. Join us and become part of the Maccas team!</p><p></p><p><b><br>\nWhat can you expect on a day-to-day basis</b></p><ul><li>\nProvide exceptional customer service.</li><li>\nMaintain a clean work environment.</li><li>\nPrepare hot, fresh delicious food.</li><li>\nWork within a team to deliver the best quality, fastest experience for our customers.</li><li>\nComply with restaurant safety and security standards for a safe working environment.</li><li>\nServing and assisting our customers.</li></ul><p></p><p><b><br>\nYour keys to success:</b></p><ul><li>\nWell-presented, friendly and organised.</li><li>\nAdaptable to a fast-paced environment and multitasking.</li><li>\nAttention to detail and accuracy.</li><li>\nAble to deliver a high level of customer service.</li><li>\nCommunicates clearly and effectively.</li><li>\nComfortable engaging with people including customers, suppliers and contractors.</li><li>\nCapable of lifting, shifting, and moving items.</li><li>\nResilient and adaptable, bouncing back from challenges with a positive mindset.</li><li>\nA great team player</li><li>\nCapable of hearing and responding to various alerts and alarms</li><li>\nPolice Check required if successful (applicants over 18 years only)</li><li>\nValid right to work in Australia is required.</li></ul><p></p><p><b><br>\nThe Macca&rsquo;s Difference</b></p><ul><li><b>\nDiscounted Macca&rsquo;s (Yum!):</b> Enjoy exclusive discounts on McDonald's delicious offerings.</li><li><b>\nAccess to Discounts at 400 Popular Retailers:</b> Explore savings at 400 popular retailers through our MyBenefits program.</li><li><b>\n24/7 Wellbeing Support:</b> Access our health and safety app for around-the-clock support, including free live-chat sessions with registered professionals such as nurses, psychologists, and emergency responders.</li><li><b>\nNationally Recognised Qualifications:</b> As a Registered Training Organisation (RTO), we can issue nationally recognised qualifications at different stages of your career.</li><li><b>\nWorld-Renowned Training:</b> Receive top-notch training that is globally recognised.</li><li><b>\nFlexible Work Hours:</b> Enjoy shifts that fit seamlessly into your life and commitments for a better work-life balance.</li><li><b>\nDiversity and Equal Opportunity:</b> Be part of a diverse workplace that values equality; we are proud to be an equal opportunity employer.</li><li><b>\nFun and Welcoming Atmosphere:</b> Experience a workplace that is not only professional but also fun and welcoming, with a positive and inclusive culture.</li></ul><p></p><p><b><br>\nQualifications\n</b></p><p>Hospitality and retail <b>experience is not required</b>; we provide extensive training to all of our staff including barista training for any applicants interested in joining our McCafe team.</p><p></p><p><br>\nIf you are eager to jump into a role with a market-leading brand and enjoy working in a fast-paced environment, APPLY today!</p></div>",
+          "companyLogoUrl": "https://d2q79iu7y748jz.cloudfront.net/s/_squarelogo/256x256/0e457df540a8772859744989098fb86f",
+          "descriptionText": "McDonald’s Australia is the largest quick service restaurant operation in the country. Fondly known as \"Macca's\", we have been an Australian household name for over 50 years. We believe that our customers are the heart and soul of everything we do and make it our mission to make every moment count! As an employer of choice winner, working with us means taking pride and having fun along the way, while growing and developing your career in a dynamic and supportive environment.\n\nWe are looking for enthusiastic crew to join the team at McDonald’s. We have a variety of Casual, Part-Time, and Full-Time positions available including customer service and food preparation roles. As a 24-hour business, we provide flexible scheduling to accommodate your availability. Working days and hours may be subject to change to meet the restaurant's requirements. Join us and become part of the Maccas team!\n\nWhat can you expect on a day-to-day basis\n\nProvide exceptional customer service.\nMaintain a clean work environment.\nPrepare hot, fresh delicious food.\nWork within a team to deliver the best quality, fastest experience for our customers.\nComply with restaurant safety and security standards for a safe working environment.\nServing and assisting our customers.\n\nYour keys to success:\n\nWell-presented, friendly and organised.\nAdaptable to a fast-paced environment and multitasking.\nAttention to detail and accuracy.\nAble to deliver a high level of customer service.\nCommunicates clearly and effectively.\nComfortable engaging with people including customers, suppliers and contractors.\nCapable of lifting, shifting, and moving items.\nResilient and adaptable, bouncing back from challenges with a positive mindset.\nA great team player\nCapable of hearing and responding to various alerts and alarms\nPolice Check required if successful (applicants over 18 years only)\nValid right to work in Australia is required.\n\nThe Macca’s Difference\n\nDiscounted Macca’s (Yum!): Enjoy exclusive discounts on McDonald's delicious offerings.\nAccess to Discounts at 400 Popular Retailers: Explore savings at 400 popular retailers through our MyBenefits program.\n24/7 Wellbeing Support: Access our health and safety app for around-the-clock support, including free live-chat sessions with registered professionals such as nurses, psychologists, and emergency responders.\nNationally Recognised Qualifications: As a Registered Training Organisation (RTO), we can issue nationally recognised qualifications at different stages of your career.\nWorld-Renowned Training: Receive top-notch training that is globally recognised.\nFlexible Work Hours: Enjoy shifts that fit seamlessly into your life and commitments for a better work-life balance.\nDiversity and Equal Opportunity: Be part of a diverse workplace that values equality; we are proud to be an equal opportunity employer.\nFun and Welcoming Atmosphere: Experience a workplace that is not only professional but also fun and welcoming, with a positive and inclusive culture.\n\nQualifications\n\nHospitality and retail experience is not required; we provide extensive training to all of our staff including barista training for any applicants interested in joining our McCafe team.\n\nIf you are eager to jump into a role with a market-leading brand and enjoy working in a fast-paced environment, APPLY today!",
+          "companyName": "McDonald's",
+          "companyUrl": "https://au.indeed.com/cmp/McDonald's",
+          "companyHeaderUrl": "https://d2q79iu7y748jz.cloudfront.net/s/_headerimage/1960x400/d61f4cd5b8681a9214efda23fcfbee8e",
+          "location": {
+            "city": "Werribee",
+            "postalCode": "3030",
+            "country": "Australia",
+            "countryCode": "AU",
+            "formattedAddressLong": "Werribee VIC 3030",
+            "formattedAddressShort": "Werribee VIC",
+            "latitude": -37.9,
+            "longitude": 144.6667,
+            "streetAddress": "16 HINDSON ST,WERRIBEE,VIC,3030",
+            "fullAddress": "Werribee VIC 3030"
+          },
+          "salary": {},
+          "rating": {
+            "rating": 3.4,
+            "count": 261354
+          },
+          "benefits": [],
+          "occupation": [
+            "Fast Food Crew Members",
+            "Food & Beverage Service Occupations",
+            "Food & Beverage Occupations"
+          ],
+          "attributes": [
+            "Hospitality",
+            "Part-time",
+            "Full-time",
+            "Casual",
+            "No experience needed",
+            "Australia work authorisation",
+            "Shift work",
+            "Restaurant experience"
+          ],
+          "contacts": [],
+          "shifts": [],
+          "socialInsurance": [],
+          "workingSystem": [
+            "Shift work"
+          ],
+          "shiftAndSchedule": [
+            "Shift work"
+          ],
+          "postedToday": false,
+          "hiringDemand": {
+            "isHighVolumeHiring": false,
+            "isUrgentHire": false
+          },
+          "datePublished": "2026-02-19",
+          "expired": false,
+          "source": "McDonald's Australia",
+          "age": "5 months ago",
+          "isRemote": false,
+          "locale": "au",
+          "language": "en",
+          "jobUrl": "https://au.indeed.com/viewjob?jk=a57e07d8bf3cb7cc",
+          "applyUrl": "https://www.mchire.com/co/McDonalds4732/Job?job_id=PDX_MC_40733F20-7BA7-40EA-B0E0-75A5B962781D_106167&posting_type=1&source=indeed",
+          "emails": [],
+          "companyAddresses": [
+            "Chicago, IL"
+          ],
+          "companyNumEmployees": "10,000+",
+          "companyRevenue": "more than $10B (USD)",
+          "companyDescription": "McDonald’s is proud to be one of the most recognized brands in the world, with restaurants in over 100 countries and billions of customers served each year.  As the global leader in the food service industry, we have a legacy of innovation and hard work that continues to drive us. Today, we are growing with velocity and are focused on modernizing our experiences, not to make a different McDonald’s but to build a better McDonald’s.\r\n\r\nWe are a people business just as much as we are a restaurant business.  We strive to be the most inclusive brand on the planet by building diverse teams who create delicious, feel good moments that are easy for everyone to enjoy. Joining McDonald's means thinking big on a daily basis and preparing for a career that can have impact around the world. ",
+          "companyFounded": {
+            "year": 1955
+          },
+          "companyBriefDescription": "McDonald's is the largest chain of fast food restaurants in the world - join us today!",
+          "companyLinks": {
+            "facebook": "https://www.facebook.com/McDonalds",
+            "instagram": "https://www.instagram.com/mcdonalds",
+            "twitter": "https://twitter.com/McDonalds",
+            "customLinks": [
+              {
+                "name": "Careers",
+                "url": "https://careers.mcdonalds.com/"
+              }
+            ],
+            "corporateWebsite": "https://www.mcdonalds.com"
+          },
+          "companyCeo": {
+            "name": "Chris Kempczinski",
+            "photoUrl": "https://d2q79iu7y748jz.cloudfront.net/s/_ceophoto/512x512/0158d9f6b6e03a40e04b9ebf76c469df",
+            "startDate": null
+          },
+          "requirements": []
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "jobKey": "e684e0e853138e86",
+          "isSponsored": false,
+          "scrapingInfo": {
+            "page": 1,
+            "index": 6
+          },
+          "title": "Team Member - Swanston St - VIC",
+          "jobType": [
+            "Part-time"
+          ],
+          "descriptionHtml": "<div><p><b>Join the Excitement at 7-Eleven&rsquo;s Newest Store!</b></p><p>\nDo you love great customer service, icy‑cold Slurpee&rsquo;s, and sustainably brewed coffee? So do we! And now&rsquo;s your chance to be part of something new and exciting at 7‑Eleven.</p><p></p><p>\nWe&rsquo;re gearing up to open our brand-new Retail store on <b>Swanston Street, Melbourne</b>, opening <b>early August 2026</b>, and we&rsquo;re on the lookout for energetic <b>Casual Part-Time Team Members</b> with <b>availability</b> to work a variety of shifts <b>Mornings, Afternoons and Evenings.</b></p><p></p><p>\nIf you&rsquo;re ready to be part of a fun, fast-paced, and customer-focused environment at our newest location, we&rsquo;d love to hear from you</p><p></p><p><b>\nWhat You&rsquo;ll Be Doing</b></p><p>\nAs the welcoming face of our store, you will:</p><ul><li>\nDeliver outstanding service and maintain high store standards</li><li>\nCreate a safe, positive, and supportive environment for customers and teammates</li><li>\nBuild your capability and confidence in a collaborative and friendly setting</li></ul><p></p><p><b>\nWhat&rsquo;s In It for You?</b></p><ul><li>\nFree coffee, free Slurpee&rsquo;s, and first access to new and exclusive products</li><li>\nPaid, on-the-job training and ongoing support from your Store Leader</li><li>\nRegular working hours across a 24/7 roster</li><li>\nReal opportunities for career progression across our national network</li><li>\nA chance to be part of an innovative, values-driven, and iconic Australian brand</li><li>\nAccess to our Employee Assistance Program (EAP) for mental, physical, and personal wellbeing</li><li>\nA safe, inclusive, and supportive workplace</li><li>\nA role where no two days are the same and you&rsquo;re always engaged and, on the go,</li></ul><p></p><p><b>\nWhat We&rsquo;re Looking For</b></p><p>\nIdeally, you&rsquo;ll bring:</p><ul><li>\nA fun, friendly, and resilient attitude</li><li>\nExperience in a fast-paced, customer-focused role</li><li>\nGreat communication skills and confidence engaging with customers</li><li>\nThe ability to work independently while also supporting your team</li></ul><p></p><p><b>\nReady to Apply?</b></p><p>\nClick <b>APPLY</b>, then choose <b>Apply Manually</b> to create your Workday profile.<br>\nNo cover letter needed &mdash; your enthusiasm is what counts!</p><p><b>\nWhat's next?</b></p><p><i>\nApplications will be </i>reviewed<i> by our Talent Experience team and shortlisted candidates will be invited to complete our online video introduction to tell us what your resume can&rsquo;t. This is the fun part of the process, so be yourself and answer the questions as creatively as you would like.</i></p><p><i><br>\nAt 7-Eleven our people are at the heart of everything we do. We are committed to creating a workplace that fosters inclusion and celebrates diversity. We strive to make every single 7-Eleven team member feel heard, valued, and respected no matter who they are or what diverse characteristics reflect their unique identity. We are proud to be a Diversity Council Australia Inclusive Employer 2025-2026 and Gold Accredited with the Australian Workplace Equity Index.\n</i></p><p></p><p><i>At 7-Eleven, we are committed to ensuring that all prospective employees have the opportunity to perform at their best throughout our recruitment process. If you require any adjustments to support an inclusive and accessible experience, please contact us for a confidential discussion at </i><i>peoplesupport@7eleven.com.au</i><i>.</i></p><p><i>\n</i></p><p><i>** Please note, this email is strictly for adjustment requests related to the recruitment process. Other inquiries sent to this mailbox will not be actioned. **</i></p><p><i>\nTo find out more about our current opportunities follow us on </i><i>LinkedIn</i><i> or view our </i><i>careers page</i><i>.</i></p></div>",
+          "companyLogoUrl": "https://d2q79iu7y748jz.cloudfront.net/s/_squarelogo/256x256/c73d0fa3bff1aba7ef0dbdf754df1fca",
+          "descriptionText": "Join the Excitement at 7-Eleven’s Newest Store!\n\nDo you love great customer service, icy‑cold Slurpee’s, and sustainably brewed coffee? So do we! And now’s your chance to be part of something new and exciting at 7‑Eleven.\n\nWe’re gearing up to open our brand-new Retail store on Swanston Street, Melbourne, opening early August 2026, and we’re on the lookout for energetic Casual Part-Time Team Members with availability to work a variety of shifts Mornings, Afternoons and Evenings.\n\nIf you’re ready to be part of a fun, fast-paced, and customer-focused environment at our newest location, we’d love to hear from you\n\nWhat You’ll Be Doing\n\nAs the welcoming face of our store, you will:\n\nDeliver outstanding service and maintain high store standards\nCreate a safe, positive, and supportive environment for customers and teammates\nBuild your capability and confidence in a collaborative and friendly setting\n\nWhat’s In It for You?\n\nFree coffee, free Slurpee’s, and first access to new and exclusive products\nPaid, on-the-job training and ongoing support from your Store Leader\nRegular working hours across a 24/7 roster\nReal opportunities for career progression across our national network\nA chance to be part of an innovative, values-driven, and iconic Australian brand\nAccess to our Employee Assistance Program (EAP) for mental, physical, and personal wellbeing\nA safe, inclusive, and supportive workplace\nA role where no two days are the same and you’re always engaged and, on the go,\n\nWhat We’re Looking For\n\nIdeally, you’ll bring:\n\nA fun, friendly, and resilient attitude\nExperience in a fast-paced, customer-focused role\nGreat communication skills and confidence engaging with customers\nThe ability to work independently while also supporting your team\n\nReady to Apply?\n\nClick APPLY, then choose Apply Manually to create your Workday profile.\nNo cover letter needed — your enthusiasm is what counts!\n\nWhat's next?\n\nApplications will be reviewed by our Talent Experience team and shortlisted candidates will be invited to complete our online video introduction to tell us what your resume can’t. This is the fun part of the process, so be yourself and answer the questions as creatively as you would like.\n\nAt 7-Eleven our people are at the heart of everything we do. We are committed to creating a workplace that fosters inclusion and celebrates diversity. We strive to make every single 7-Eleven team member feel heard, valued, and respected no matter who they are or what diverse characteristics reflect their unique identity. We are proud to be a Diversity Council Australia Inclusive Employer 2025-2026 and Gold Accredited with the Australian Workplace Equity Index.\n\nAt 7-Eleven, we are committed to ensuring that all prospective employees have the opportunity to perform at their best throughout our recruitment process. If you require any adjustments to support an inclusive and accessible experience, please contact us for a confidential discussion at peoplesupport@7eleven.com.au.\n\n** Please note, this email is strictly for adjustment requests related to the recruitment process. Other inquiries sent to this mailbox will not be actioned. **\n\nTo find out more about our current opportunities follow us on LinkedIn or view our careers page.",
+          "companyName": "7-Eleven",
+          "companyUrl": "https://au.indeed.com/cmp/7--eleven",
+          "companyHeaderUrl": "https://d2q79iu7y748jz.cloudfront.net/s/_headerimage/1960x400/940af1ea3fd73dad73ad75a6bee8539c",
+          "location": {
+            "city": "Melbourne",
+            "postalCode": null,
+            "country": "Australia",
+            "countryCode": "AU",
+            "formattedAddressLong": "Melbourne VIC",
+            "formattedAddressShort": "Melbourne VIC",
+            "latitude": -37.814,
+            "longitude": 144.96332,
+            "streetAddress": null,
+            "fullAddress": "Melbourne VIC"
+          },
+          "salary": {},
+          "rating": {
+            "rating": 3.4,
+            "count": 17380
+          },
+          "benefits": [
+            "On-the-job training",
+            "Employee assistance program",
+            "Opportunities for promotion"
+          ],
+          "occupation": [
+            "Retail Occupations",
+            "Retail Associates & Cashiers",
+            "Sales & Retail Occupations"
+          ],
+          "attributes": [
+            "Part-time",
+            "On-the-job training",
+            "Employee assistance program",
+            "Shift work",
+            "Communication skills",
+            "Workday",
+            "Opportunities for promotion"
+          ],
+          "contacts": [],
+          "shifts": [],
+          "socialInsurance": [],
+          "workingSystem": [
+            "Shift work"
+          ],
+          "shiftAndSchedule": [
+            "Shift work"
+          ],
+          "postedToday": false,
+          "hiringDemand": {
+            "isHighVolumeHiring": false,
+            "isUrgentHire": false
+          },
+          "datePublished": "2026-06-18",
+          "expired": false,
+          "source": "7-Eleven",
+          "age": "25 days ago",
+          "isRemote": false,
+          "locale": "au",
+          "language": "en",
+          "jobUrl": "https://au.indeed.com/viewjob?jk=e684e0e853138e86",
+          "applyUrl": "https://7eleven.wd3.myworkdayjobs.com/en-US/7eleven/job/VIC---Central-Melbourne/Team-Member---Swanston-St---VIC_JR017877",
+          "emails": [
+            "peoplesupport@7eleven.com.au"
+          ],
+          "companyAddresses": [
+            "Dallas, TX"
+          ],
+          "companyNumEmployees": "10,000+",
+          "companyRevenue": "$1B to $5B (USD)",
+          "companyDescription": "7-Eleven, Inc. is the premier name in the convenience-retailing industry. Based in Irving, Texas, 7-Eleven operates, franchises and/or licenses more than 13,000 stores in the U.S. and Canada. In addition to 7-Eleven® stores, 7-Eleven, Inc. operates and franchises Speedway®, Stripes®, Laredo Taco Company® and Raise the Roost® Chicken and Biscuits locations. Known for its iconic brands such as Slurpee®, Big Bite® and Big Gulp®, 7-Eleven has expanded into high-quality sandwiches, salads, side dishes, cut fruit and protein boxes, as well as pizza, chicken wings and mini beef tacos. 7-Eleven offers customers industry-leading private brand products under the 7-Select™ brand including healthy options, decadent treats and everyday favorites at an outstanding value. Customers can earn and redeem points on various items in stores nationwide through its 7Rewards® loyalty program with more than 50 million members, place an order in the 7NOW® delivery app in over 2,000 cities, or rely on 7-Eleven for bill payment service, self-service lockers and other convenient services. Find out more online at www.7-Eleven.com.",
+          "companyFounded": {
+            "year": 1927
+          },
+          "companyBriefDescription": "7-Eleven, Inc. is the premier name in the convenience-retailing industry. Based in Irving, Texas, 7-Eleven operates, franchises and/or licenses more than 13,000 stores in the U.S. and Canada.",
+          "companyLinks": {
+            "facebook": "https://www.facebook.com/7Eleven",
+            "instagram": "https://www.instagram.com/7eleven",
+            "twitter": "https://twitter.com/7eleven",
+            "customLinks": [],
+            "corporateWebsite": "http://www.7-eleven.com"
+          },
+          "companyCeo": {
+            "name": "Joe DePinto",
+            "photoUrl": "https://d2q79iu7y748jz.cloudfront.net/s/_ceophoto/512x512/1c5b303a78db98437a7a60156db251bf",
+            "startDate": null
+          },
+          "requirements": []
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "jobKey": "0568143d134db262",
+          "isSponsored": false,
+          "scrapingInfo": {
+            "page": 1,
+            "index": 4
+          },
+          "title": "Experienced Crew Members | Immediate Start",
+          "jobType": [
+            "Part-time",
+            "Full-time",
+            "Casual"
+          ],
+          "descriptionHtml": "<p>Souvlaki GR Werribee is urgently hiring experienced crew members to join a fast-paced, high-energy team.</p><p>This role is ideal for hospitality professionals who are confident working under pressure and take pride in delivering quality service and food at speed.</p><p><b>What you&rsquo;ll be doing</b></p><ul><li>Serving customers efficiently</li><li>Front of House and Back of House duties</li><li>Working during peak periods with speed and accuracy</li><li>Following food safety, workplace, and company procedures</li><li>Supporting supervisors and managers during busy service</li></ul><p><b>What we&rsquo;re looking for</b></p><ul><li>Previous fast-paced hospitality or kitchen experience (essential)</li><li>Strong work ethic and reliability</li><li>Ability to work well under pressure</li><li>Availability for nights and weekends</li><li>Team-focused attitude and attention to detail</li></ul><p><b>What&rsquo;s in it for you</b></p><ul><li>Consistent hours for reliable performers</li><li>Staff discounts</li><li>Training and clear pathways into supervisory and management roles</li></ul><p><b>Immediate start available.</b><br/>Apply now with your resume outlining relevant experience.</p><p>Job Types: Full-time, Part-time, Casual</p><p>Pay: From $27.00 per hour</p><p>Benefits:</p><ul><li>Employee discount</li></ul><p>Experience:</p><ul><li>Hospitality: 1 year (Required)</li></ul><p>Work Authorisation:</p><ul><li>Australia (Required)</li></ul><p>Work Location: In person</p>",
+          "descriptionText": "Souvlaki GR Werribee is urgently hiring experienced crew members to join a fast-paced, high-energy team.\n\nThis role is ideal for hospitality professionals who are confident working under pressure and take pride in delivering quality service and food at speed.\n\n*What you’ll be doing*\n\n* Serving customers efficiently\n* Front of House and Back of House duties\n* Working during peak periods with speed and accuracy\n* Following food safety, workplace, and company procedures\n* Supporting supervisors and managers during busy service\n\n*What we’re looking for*\n\n* Previous fast-paced hospitality or kitchen experience (essential)\n* Strong work ethic and reliability\n* Ability to work well under pressure\n* Availability for nights and weekends\n* Team-focused attitude and attention to detail\n\n*What’s in it for you*\n\n* Consistent hours for reliable performers\n* Staff discounts\n* Training and clear pathways into supervisory and management roles\n\n*Immediate start available.*\nApply now with your resume outlining relevant experience.\n\nJob Types: Full-time, Part-time, Casual\n\nPay: From $27.00 per hour\n\nBenefits:\n* Employee discount\n\n\n\nExperience:\n* Hospitality: 1 year (Required)\n\nWork Authorisation:\n* Australia (Required)\n\nWork Location: In person",
+          "companyName": "Souvlaki GR",
+          "companyUrl": "https://au.indeed.com/cmp/Souvlaki-Gr",
+          "location": {
+            "city": "Werribee",
+            "postalCode": "3030",
+            "country": "Australia",
+            "countryCode": "AU",
+            "formattedAddressLong": "Werribee VIC 3030",
+            "formattedAddressShort": "Werribee VIC",
+            "latitude": -37.903244,
+            "longitude": 144.66,
+            "streetAddress": "54 Synnot Street",
+            "fullAddress": "54 Synnot Street, Werribee VIC 3030"
+          },
+          "salary": {
+            "salaryCurrency": "AUD",
+            "salarySource": "EXTRACTION",
+            "salaryText": "From $27 an hour",
+            "salaryType": "hourly"
+          },
+          "rating": {
+            "rating": 2.3,
+            "count": 4
+          },
+          "benefits": [
+            "Employee discount"
+          ],
+          "occupation": [
+            "Fast Food Crew Members",
+            "Food & Beverage Service Occupations",
+            "Food & Beverage Occupations"
+          ],
+          "attributes": [
+            "Hospitality",
+            "Part-time",
+            "Weekend availability",
+            "Urgently hiring",
+            "RSA",
+            "Customer service",
+            "Full-time",
+            "Casual",
+            "Australia work authorisation",
+            "In-person",
+            "Employee discount",
+            "Cash handling",
+            "Kitchen experience"
+          ],
+          "contacts": [],
+          "shifts": [],
+          "socialInsurance": [],
+          "workingSystem": [],
+          "shiftAndSchedule": [
+            "Weekend availability"
+          ],
+          "postedToday": false,
+          "hiringDemand": {
+            "isHighVolumeHiring": false,
+            "isUrgentHire": false
+          },
+          "datePublished": "2026-06-15",
+          "expired": false,
+          "source": "Indeed",
+          "age": "a month ago",
+          "isRemote": false,
+          "locale": "au",
+          "language": "en",
+          "jobUrl": "https://au.indeed.com/viewjob?jk=0568143d134db262",
+          "applyUrl": "http://au.indeed.com/job/experienced-crew-members-immediate-start-0568143d134db262",
+          "emails": [],
+          "companyAddresses": [],
+          "companyLinks": {
+            "facebook": null,
+            "instagram": null,
+            "twitter": null,
+            "customLinks": [],
+            "corporateWebsite": null
+          },
+          "companyCeo": {
+            "name": null,
+            "photoUrl": null,
+            "startDate": null
+          },
+          "requirements": [
+            {
+              "label": "RSA",
+              "requirementSeverity": "REQUIRED"
+            },
+            {
+              "label": "Hospitality",
+              "requirementSeverity": "PREFERRED"
+            },
+            {
+              "label": "Kitchen experience",
+              "requirementSeverity": "PREFERRED"
+            },
+            {
+              "label": "Customer service",
+              "requirementSeverity": "PREFERRED"
+            },
+            {
+              "label": "Cash handling",
+              "requirementSeverity": "PREFERRED"
+            }
+          ]
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run an Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run an Actor": {
+      "main": [
+        [
+          {
+            "node": "Get dataset items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get dataset items": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "7fd5217d-fec7-4739-acc6-de53228f25c9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8402de59252370da9afe7fa5529c615236c7d364785de48503f6a233eedd3672"
+  },
+  "nodeGroups": [],
+  "id": "jJbwIwL74rbyyGke",
+  "tags": []
+}
